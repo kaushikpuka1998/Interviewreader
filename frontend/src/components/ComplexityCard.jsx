@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { analyzeComplexity } from '../lib/complexity.js'
+import { getUser } from '../lib/auth.js'
 
 // Standard growth curves on one chart; the estimated one for the submitted code is highlighted.
 const CURVES = [
@@ -30,11 +31,13 @@ function Chart({ active }) {
 // Shown under an accepted submission. It reads the code, it does not time it, so it says "estimated".
 export default function ComplexityCard({ code, language, floating = false }) {
   const r = useMemo(() => analyzeComplexity(code, language), [code, language])
+  const premium = Boolean(getUser()?.premium)
   if (!r) return null
   return (
     <section aria-label="Estimated complexity" className={`rounded-xl border border-emerald-200 bg-white p-4 dark:border-emerald-500/30 dark:bg-slate-900 ${floating ? 'pr-9' : 'mt-3'}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Estimated complexity</h3>
+        {premium && <span aria-label="Premium feature" className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-0.5 text-xs font-extrabold text-amber-950 shadow-sm" title="Premium complexity insight">✦ Premium</span>}
         <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">Time {r.time}</span>
         <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">Space {r.space}</span>
       </div>
